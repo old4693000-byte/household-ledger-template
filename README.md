@@ -2,6 +2,26 @@
 
 把一筆「午餐 120 元」記進 Google Sheets，在手機日曆查到當天明細，再到月報看它歸入飲食開銷。這套繁中範本提供兩位成員的空白帳本、228 組預設分類，以及可自己部署的手機版。一個人也可以使用。
 
+## 一筆支出怎麼入帳
+
+```mermaid
+flowchart TB
+    accTitle: 一筆支出的記帳流程
+    accDescr: 手機和 Agent 是兩種記帳方式。資料寫入同一份 Google Sheet 的成員明細，讀回確認後就能看日曆和月報。
+    Start(["午餐 120 元，現金"])
+    Start -->|手機版| Phone["填表並送出記帳"]
+    Start -->|Agent| Agent["說「記一筆」，核對資料與查重"]
+    Phone --> Ledger[("Google Sheets<br/>寫入對應成員的明細")]
+    Agent --> Ledger
+    Ledger --> Review["回讀確認<br/>在日曆和月報查看"]
+    classDef start fill:#e6f2ef,stroke:#397d70,color:#173d37
+    classDef data fill:#e9eff7,stroke:#456286,color:#172f49
+    class Start,Review start
+    class Ledger data
+```
+
+同一筆支出選一種方式記一次。回讀成功時，手機顯示「已寫入總表」，Agent 回覆「已記」。[看圖解使用指南](docs/圖解使用指南.md) · [另存流程圖 PNG](docs/images/ledger-flow.png)
+
 ## 手機版長這樣
 
 <p>
