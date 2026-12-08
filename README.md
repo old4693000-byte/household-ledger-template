@@ -4,11 +4,21 @@
 
 ## 第一次使用
 
-<img src="docs/images/first-use-flow.png" width="390" alt="第一次使用流程。下載 ZIP 並解壓、將 Excel 範本轉成自己的 Google 試算表、綁定試算表並部署手機版、用現金記一筆 120 元午餐，最後確認月報增加 120 元。">
+![第一次使用流程。下載 ZIP 並解壓、將 Excel 範本轉成自己的 Google 試算表、綁定試算表並部署手機版、用現金記一筆 120 元午餐，最後確認月報增加 120 元。](docs/images/first-use-flow.png)
 
-[下載 ZIP](https://github.com/old4693000-byte/household-ledger-template/releases/latest) · [建立空白總表](docs/第一次使用.md) · [部署手機版](docs/手機部署指引.md) · [記第一筆並看月報](docs/圖解使用指南.md)
+1. [下載發行 ZIP](https://github.com/old4693000-byte/household-ledger-template/releases/latest)。在 **Assets** 選 `household-ledger-template-v…zip` 並解壓。
+2. [建立空白總表](docs/第一次使用.md#建立自己的空白總表)。在自己的 Google Drive 將 Excel 範本轉成 Google 試算表。
+3. [部署手機版](docs/手機部署指引.md)。綁定自己建立的總表，取得手機記帳網址。
+4. [記下第一筆](docs/圖解使用指南.md#用手機記一筆)。按圖填日期、分類、金額和帳戶，等顯示入帳成功。
+5. [查看月報](docs/圖解使用指南.md#查看月報)。切到消費當月，確認飲食開銷增加 120 元。
 
 想先試玩，解壓後直接開 `mobile/Index.html`。只想手動記帳，可以建立總表後就在試算表填第一筆。
+
+## 一筆支出怎麼入帳
+
+![同一筆支出可用手機填表或請 Agent 記帳，資料寫入 Google 試算表的成員明細，確認後可在日曆與月報查看。](docs/images/ledger-flow.png)
+
+同一筆支出選一種方式記一次。回讀成功時，手機顯示「已寫入總表」，Agent 回覆「已記」。 [圖解使用指南](docs/圖解使用指南.md)
 
 ## 手機版長這樣
 
@@ -19,12 +29,6 @@
 </p>
 
 上圖來自隨包的互動示範，交易與金額皆為假資料。正式下載的試算表以 **0 筆帳目**開始。[看試算表與手機完整畫面](docs/成品導覽.md)
-
-## 一筆支出怎麼入帳
-
-<img src="docs/images/ledger-flow.png" width="400" alt="同一筆支出可用手機填表或請 Agent 記帳，資料寫入 Google 試算表的成員明細，確認後可在日曆與月報查看。">
-
-同一筆支出選一種方式記一次。回讀成功時，手機顯示「已寫入總表」，Agent 回覆「已記」。 [圖解使用指南](docs/圖解使用指南.md)
 
 ## 帳本能做什麼
 
