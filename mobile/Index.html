@@ -26,6 +26,7 @@
     nav button { flex: 1; border: 0; border-radius: 9px; padding: 7px; background: transparent; color: var(--muted); }
     nav button[aria-pressed="true"] { background: var(--paper); color: var(--ink); font-weight: 700; }
     .panel { background: var(--paper); padding: 18px; margin-top: 13px; border: 1px solid var(--line); border-radius: 16px; }
+    [hidden] { display: none !important; }
     form { display: grid; grid-template-columns: 1fr 1fr; column-gap: 11px; row-gap: 10px; margin-top: 12px; }
     label { display: grid; gap: 3px; min-width: 0; font-size: 13px; font-weight: 700; }
     input, select { width: 100%; min-width: 0; border: 1px solid var(--line); min-height: 42px; padding: 8px 9px; border-radius: 9px; background: #f7faf9; color: var(--ink); }
@@ -37,6 +38,21 @@
     li { display: flex; justify-content: space-between; gap: 10px; padding: 11px 0; border-bottom: 1px solid var(--line); }
     li:last-child { border-bottom: 0; }
     li small { display: block; color: var(--muted); }
+    .period { display: grid; grid-template-columns: 40px 1fr 40px; align-items: center; gap: 8px; margin: 14px 0 0; text-align: center; }
+    .period button { min-height: 36px; border-radius: 9px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); }
+    .calendar { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); text-align: center; gap: 3px; margin: 9px 0 13px; }
+    .calendar > small { color: var(--muted); }
+    .day { position: relative; min-height: 36px; border-radius: 8px; border: 1px solid transparent; background: #f7faf9; color: var(--ink); }
+    .day[aria-pressed="true"] { background: var(--mint); border-color: #7ba69c; font-weight: 700; }
+    .day.has-entries::after { content: ''; position: absolute; width: 4px; height: 4px; border-radius: 50%; background: #246b5f; bottom: 3px; left: calc(50% - 2px); }
+    .day-heading, .summary-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+    .day-heading { border-top: 1px solid var(--line); padding-top: 11px; }
+    .summary-head { margin: 13px 0 5px; }
+    .summary-head strong { font-size: 25px; }
+    .report-tabs { margin-top: 8px; }
+    .breakdown li { display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; }
+    .track { grid-column: 1 / -1; height: 5px; background: #edf3f2; border-radius: 4px; overflow: hidden; }
+    .track > span { display: block; height: 100%; background: #4c9488; }
   </style>
 </head>
 <body>
@@ -47,9 +63,15 @@
       <strong id="month-total">—</strong><small>元</small>
     </section>
     <nav aria-label="主要功能">
-      <button type="button" id="new-tab" aria-pressed="true">新增記帳</button>
-      <button type="button" id="month-tab" aria-pressed="false">本月明細</button>
+      <button type="button" data-view="entry" aria-pressed="true">記帳</button>
+      <button type="button" data-view="calendar" aria-pressed="false">日曆</button>
+      <button type="button" data-view="report" aria-pressed="false">報表</button>
     </nav>
+    <div class="period" id="period" hidden>
+      <button type="button" id="previous" aria-label="上一個月">‹</button>
+      <strong id="period-title" aria-live="polite"></strong>
+      <button type="button" id="next" aria-label="下一個月">›</button>
+    </div>
     <section class="panel" id="entry">
       <h2>記一筆</h2>
       <form id="expense">
@@ -62,9 +84,21 @@
         <button class="primary wide" id="save" disabled>送出記帳</button>
       </form>
     </section>
-    <section class="panel" id="month" hidden>
-      <h2>本月明細</h2>
+    <section class="panel" id="calendar" hidden>
+      <h2>記帳日曆</h2>
+      <div id="calendar-grid" class="calendar" aria-label="日曆日期"></div>
+      <div class="day-heading"><strong id="day-title"></strong><span id="day-total"></span></div>
       <ul id="transactions"></ul>
+    </section>
+    <section class="panel" id="report" hidden>
+      <h2>支出報表</h2>
+      <nav class="report-tabs" aria-label="報表類型">
+        <button type="button" data-report="month" aria-pressed="true">月報</button>
+        <button type="button" data-report="year" aria-pressed="false">年報</button>
+        <button type="button" data-report="travel" aria-pressed="false">旅遊</button>
+      </nav>
+      <div class="summary-head"><span id="report-title"></span><strong id="report-total"></strong></div>
+      <ul id="breakdown" class="breakdown"></ul>
     </section>
     <p id="status" role="status"></p>
   </main>
@@ -74,16 +108,21 @@
     const form = $('expense');
     const field = name => form.elements.namedItem(name);
     const currency = new Intl.NumberFormat('zh-TW', {maximumFractionDigits: 2});
-    let state, pending;
+    let state, pending, selectedDay;
+    let view = 'entry';
+    let reportType = 'month';
 
     const demo = {
       role: '成員 A', today: '2026-03-07',
       categories: [{name: '飲食開銷', details: ['早餐', '中餐', '晚餐']}, {name: '交通開銷', details: ['捷運']}],
       accounts: ['現金', '信用卡', '電子支付'],
       rows: [
-        {date: '2026-03-07', group: '飲食開銷', category: '早餐', amount: 85, note: '早餐'},
-        {date: '2026-03-06', group: '交通開銷', category: '捷運', amount: 40, note: '通勤'},
-        {date: '2026-03-05', group: '飲食開銷', category: '晚餐', amount: 150, note: '晚餐'}
+        {date: '2026-03-07', group: '飲食開銷', category: '早餐', amount: 85, account: '現金', note: '早餐'},
+        {date: '2026-03-06', group: '交通開銷', category: '捷運', amount: 40, account: '電子支付', note: '通勤'},
+        {date: '2026-03-05', group: '飲食開銷', category: '晚餐', amount: 150, account: '信用卡', note: '晚餐'},
+        {date: '2026-03-02', group: '年度出遊', category: '國內', amount: 840, account: '信用卡', note: '車票', trip: '海邊小旅行'},
+        {date: '2026-03-01', group: '年度出遊', category: '國內', amount: 1900, account: '信用卡', note: '住宿', trip: '海邊小旅行'},
+        {date: '2026-02-14', group: '飲食開銷', category: '晚餐', amount: 480, account: '信用卡', note: '聚餐'}
       ]
     };
 
@@ -108,19 +147,87 @@
 
     function show(data) {
       state = data;
+      selectedDay ||= data.today;
       $('mode').textContent = live ? data.role : '示意資料';
-      $('month-label').textContent = Number(data.today.slice(5, 7)) + ' 月支出';
-      $('month-total').textContent = currency.format(data.rows.reduce((total, row) => total + row.amount, 0));
       field('date').value ||= data.today;
       options('group', data.categories.map(entry => entry.name));
       options('account', data.accounts);
       chooseGroup();
       $('save').disabled = !data.categories.length || !data.accounts.length;
+      renderView();
+    }
+
+    function sum(rows) {
+      return rows.reduce((total, row) => total + Math.round(row.amount * 100), 0) / 100;
+    }
+
+    function selectView(next) {
+      view = next;
+      for (const button of document.querySelectorAll('[data-view]')) {
+        const active = button.dataset.view === next;
+        button.setAttribute('aria-pressed', String(active));
+        $(button.dataset.view).hidden = !active;
+      }
+      $('period').hidden = next === 'entry';
+      if (state) renderView();
+    }
+
+    function renderView() {
+      const date = view === 'entry' ? state.today : selectedDay;
+      const month = date.slice(0, 7);
+      const [year, number] = month.split('-').map(Number);
+      const rows = state.rows.filter(row => row.date.startsWith(month));
+      $('month-label').textContent = number + ' 月支出';
+      $('month-total').textContent = currency.format(sum(rows));
+      $('period-title').textContent = `${year} 年 ${number} 月`;
+      if (view === 'calendar') renderCalendar(year, number, rows);
+      if (view === 'report') renderReport(year, number, rows);
+    }
+
+    function shiftMonth(change) {
+      const [year, month] = selectedDay.split('-').map(Number);
+      const target = new Date(Date.UTC(year, month - 1 + change, 1)).toISOString().slice(0, 7);
+      selectedDay = state.today.startsWith(target) ? state.today : target + '-01';
+      renderView();
+    }
+
+    function renderCalendar(year, month, rows) {
+      const grid = $('calendar-grid');
+      grid.replaceChildren();
+      for (const day of '日一二三四五六') {
+        const header = document.createElement('small');
+        header.textContent = day;
+        grid.append(header);
+      }
+      const offset = new Date(Date.UTC(year, month - 1, 1)).getUTCDay();
+      for (let i = 0; i < offset; i++) grid.append(document.createElement('span'));
+      const count = new Date(Date.UTC(year, month, 0)).getUTCDate();
+      for (let day = 1; day <= count; day++) {
+        const date = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'day';
+        button.textContent = day;
+        button.classList.toggle('has-entries', rows.some(row => row.date === date));
+        button.setAttribute('aria-label', `${month} 月 ${day} 日`);
+        button.setAttribute('aria-pressed', String(date === selectedDay));
+        button.addEventListener('click', () => {
+          selectedDay = date;
+          renderCalendar(year, month, rows);
+        });
+        grid.append(button);
+      }
+      const entries = rows.filter(row => row.date === selectedDay);
+      $('day-title').textContent = selectedDay;
+      $('day-total').textContent = `${entries.length} 筆 · ${currency.format(sum(entries))} 元`;
+      renderTransactions(entries);
+    }
+
+    function renderTransactions(rows) {
       $('transactions').replaceChildren();
-      const rows = [...data.rows].sort((one, two) => two.date.localeCompare(one.date));
       if (!rows.length) {
         const empty = document.createElement('li');
-        empty.textContent = '本月還沒有帳目。';
+        empty.textContent = '這天還沒有帳目。';
         $('transactions').append(empty);
       }
       for (const row of rows) {
@@ -128,7 +235,7 @@
         const description = document.createElement('span');
         description.textContent = row.note || row.category;
         const detail = document.createElement('small');
-        detail.textContent = row.date + ' · ' + row.group + '／' + row.category;
+        detail.textContent = [row.group + '／' + row.category, row.account].filter(Boolean).join(' · ');
         description.append(detail);
         const total = document.createElement('strong');
         total.textContent = currency.format(row.amount) + ' 元';
@@ -137,11 +244,42 @@
       }
     }
 
-    function switchTab(add) {
-      $('entry').hidden = !add;
-      $('month').hidden = add;
-      $('new-tab').setAttribute('aria-pressed', String(add));
-      $('month-tab').setAttribute('aria-pressed', String(!add));
+    function renderReport(year, month, monthRows) {
+      const annual = reportType !== 'month';
+      const byTrip = reportType === 'travel';
+      const source = annual ? state.rows.filter(row => row.date.startsWith(year + '-')) : monthRows;
+      const rows = byTrip ? source.filter(row => row.trip) : source;
+      const groups = new Map();
+      for (const row of rows) {
+        const key = byTrip ? row.trip : row.reportGroup || row.group || '未分類';
+        groups.set(key, (groups.get(key) || 0) + Math.round(row.amount * 100));
+      }
+      const values = [...groups].sort((a, b) => b[1] - a[1]);
+      const largest = Math.max(1, ...values.map(([, cents]) => Math.abs(cents)));
+      $('report-title').textContent = byTrip ? `${year} 年行程支出` : annual ? `${year} 年支出` : `${month} 月分類支出`;
+      $('report-total').textContent = currency.format(sum(rows)) + ' 元';
+      const list = $('breakdown');
+      list.replaceChildren();
+      if (!values.length) {
+        const empty = document.createElement('li');
+        empty.textContent = byTrip ? '這一年還沒有標記行程的帳目。' : '這段期間還沒有帳目。';
+        list.append(empty);
+      }
+      for (const [label, cents] of values) {
+        const item = document.createElement('li');
+        const name = document.createElement('span');
+        name.textContent = label;
+        const amount = document.createElement('strong');
+        amount.textContent = currency.format(cents / 100) + ' 元';
+        const track = document.createElement('span');
+        track.className = 'track';
+        track.setAttribute('aria-hidden', 'true');
+        const bar = document.createElement('span');
+        bar.style.width = `${Math.abs(cents) / largest * 100}%`;
+        track.append(bar);
+        item.append(name, amount, track);
+        list.append(item);
+      }
     }
 
     async function refresh() {
@@ -150,8 +288,20 @@
     }
 
     field('group').addEventListener('change', chooseGroup);
-    $('new-tab').addEventListener('click', () => switchTab(true));
-    $('month-tab').addEventListener('click', () => switchTab(false));
+    for (const button of document.querySelectorAll('[data-view]')) {
+      button.addEventListener('click', () => selectView(button.dataset.view));
+    }
+    for (const button of document.querySelectorAll('[data-report]')) {
+      button.addEventListener('click', () => {
+        reportType = button.dataset.report;
+        for (const option of document.querySelectorAll('[data-report]')) {
+          option.setAttribute('aria-pressed', String(option === button));
+        }
+        if (state) renderView();
+      });
+    }
+    $('previous').addEventListener('click', () => { if (state) shiftMonth(-1); });
+    $('next').addEventListener('click', () => { if (state) shiftMonth(1); });
     form.addEventListener('submit', async event => {
       event.preventDefault();
       const input = Object.fromEntries(new FormData(form));
@@ -160,7 +310,7 @@
         $('status').textContent = '前一筆尚未確認。請核對試算表後重新載入，或恢復前一筆內容再送出。';
         return;
       }
-      pending ||= {key, id: crypto.randomUUID()};
+      pending ||= {key, id: live ? crypto.randomUUID() : null};
       for (const control of form.elements) control.disabled = true;
       try {
         if (live) await api('submitLedgerExpense', {...input, id: pending.id});

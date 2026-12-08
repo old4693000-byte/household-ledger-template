@@ -58,12 +58,11 @@ function readOptions_(book, role) {
 function getLedgerHome() {
   const {book, role, detail} = openMemberLedger_();
   const today = Utilities.formatDate(new Date(), LEDGER_ZONE_, 'yyyy-MM-dd');
-  const month = today.slice(0, 7);
-  const rows = detail.getRange(FIRST_DETAIL_ROW_, 1, DETAIL_ROWS_, 7).getValues()
-    .flatMap(([date, , group, category, amount, , note]) => {
+  const rows = detail.getRange(FIRST_DETAIL_ROW_, 1, DETAIL_ROWS_, 17).getValues()
+    .flatMap(([date, , group, category, amount, account, note, , , , , reportGroup, reportCategory, , , , trip]) => {
       if (!(date instanceof Date) || typeof amount !== 'number') return [];
       const day = Utilities.formatDate(date, LEDGER_ZONE_, 'yyyy-MM-dd');
-      return day.startsWith(month) ? [{date: day, group, category, amount, note}] : [];
+      return [{date: day, group, category, amount, account, note, reportGroup, reportCategory, trip}];
     });
   return {role, today, rows, ...readOptions_(book, role)};
 }
@@ -71,9 +70,9 @@ function getLedgerHome() {
 function submitLedgerExpense(input) {
   const {book, role, detail} = openMemberLedger_();
   const options = readOptions_(book, role);
-  const {date, group, category, account, id} = input;
-  const note = typeof input.note === 'string' ? input.note.trim() : '';
-  const amount = Number(input.amount);
+  const {date, group, category, account, id} = input || {};
+  const note = typeof input?.note === 'string' ? input.note.trim() : '';
+  const amount = Number(input?.amount);
   if (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
       !Number.isFinite(amount) || amount === 0 || Math.abs(amount) > 9999999.99 ||
       Math.abs(amount * 100 - Math.round(amount * 100)) > 0.000001 || note.length > 300 ||
