@@ -2,25 +2,13 @@
 
 把一筆「午餐 120 元」記進 Google Sheets，在手機日曆查到當天明細，再到月報看它歸入飲食開銷。這套繁中範本提供兩位成員的空白帳本、228 組預設分類，以及可自己部署的手機版。一個人也可以使用。
 
-## 一筆支出怎麼入帳
+## 第一次使用
 
-```mermaid
-flowchart TB
-    accTitle: 一筆支出的記帳流程
-    accDescr: 手機和 Agent 是兩種記帳方式。資料寫入同一份 Google Sheet 的成員明細，讀回確認後就能看日曆和月報。
-    Start(["午餐 120 元，現金"])
-    Start -->|手機版| Phone["填表並送出記帳"]
-    Start -->|Agent| Agent["說「記一筆」，核對資料與查重"]
-    Phone --> Ledger[("Google Sheets<br/>寫入對應成員的明細")]
-    Agent --> Ledger
-    Ledger --> Review["回讀確認<br/>在日曆和月報查看"]
-    classDef start fill:#e6f2ef,stroke:#397d70,color:#173d37
-    classDef data fill:#e9eff7,stroke:#456286,color:#172f49
-    class Start,Review start
-    class Ledger data
-```
+<img src="docs/images/first-use-flow.png" width="390" alt="第一次使用流程。下載 ZIP 並解壓、將 Excel 範本轉成自己的 Google 試算表、綁定試算表並部署手機版、用現金記一筆 120 元午餐，最後確認月報增加 120 元。">
 
-同一筆支出選一種方式記一次。回讀成功時，手機顯示「已寫入總表」，Agent 回覆「已記」。[看圖解使用指南](docs/圖解使用指南.md) · [另存流程圖 PNG](docs/images/ledger-flow.png)
+[下載 ZIP](https://github.com/old4693000-byte/household-ledger-template/releases/latest) · [建立空白總表](docs/第一次使用.md) · [部署手機版](docs/手機部署指引.md) · [記第一筆並看月報](docs/圖解使用指南.md)
+
+想先試玩，解壓後直接開 `mobile/Index.html`。只想手動記帳，可以建立總表後就在試算表填第一筆。
 
 ## 手機版長這樣
 
@@ -32,17 +20,11 @@ flowchart TB
 
 上圖來自隨包的互動示範，交易與金額皆為假資料。正式下載的試算表以 **0 筆帳目**開始。[看試算表與手機完整畫面](docs/成品導覽.md)
 
-## 第一次來，從這裡開始
+## 一筆支出怎麼入帳
 
-從 [GitHub Releases 最新版](https://github.com/old4693000-byte/household-ledger-template/releases/latest) 下載 `household-ledger-template-v…zip` 發行包並解壓縮，再選你現在想做的事。
+<img src="docs/images/ledger-flow.png" width="400" alt="同一筆支出可用手機填表或請 Agent 記帳，資料寫入 Google 試算表的成員明細，確認後可在日曆與月報查看。">
 
-| 我想做什麼 | 打開哪裡 | 會看到什麼 |
-| --- | --- | --- |
-| **先試玩** | 用瀏覽器開 `mobile/Index.html` | 用假資料記一筆、查日曆、看月報／年報／旅遊。開檔即可操作，重開頁面會重置示意資料。 |
-| **建立自己的帳本** | [第一次使用](docs/第一次使用.md) | 用 Excel 或把範本轉成自己的 Google Sheet，跟著範例填第一列，看月報更新。 |
-| **從手機記進自己的帳本** | [手機部署指引](docs/手機部署指引.md) | 用自己的 Google 帳號綁定總表，取得自己的手機記帳網址。 |
-
-只想用 Excel 或 Google Sheets 手動記帳，可以從第二項開始，之後再部署手機版。
+同一筆支出選一種方式記一次。回讀成功時，手機顯示「已寫入總表」，Agent 回覆「已記」。 [圖解使用指南](docs/圖解使用指南.md)
 
 ## 帳本能做什麼
 
