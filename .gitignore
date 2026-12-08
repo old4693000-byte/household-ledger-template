@@ -1,0 +1,8 @@
+/.work/
+/release/
+/.clasp.json
+/.env
+/.env.*
+*.local.json
+~$*.xlsx
+__pycache__/
